@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kassensturz 2027</title>
+<meta name="description" content="Planspiel für den Politikunterricht: Den Krankenkassen fehlen 2027 rund 15,3 Mrd. Euro. Wer soll zahlen?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' fill='%23fff' stroke='%231C2321' stroke-width='2'/%3E%3Cpath d='M10 9h12M10 14h12M10 19h7' stroke='%230E6B57' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{
+  --tisch:#E4EAE7; --papier:#FFFFFF; --tinte:#1C2321; --grau:#5E6866; --linie:#C9D2CE;
+  --gruen:#0E6B57; --gruen-hell:#D6EBE4; --rot:#B42318; --rot-hell:#F6DCD8;
+  --sans:"Avenir Next","Avenir",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--tisch);color:var(--tinte);font-family:var(--sans);font-size:17px;line-height:1.45}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gruen);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+
+/* Kopf */
+.kopf{background:var(--papier);border-bottom:1px solid var(--linie);position:sticky;top:0;z-index:5}
+.kopf .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:10px;padding-bottom:10px}
+.marke{font-weight:700;font-size:19px;letter-spacing:-.01em;margin-right:auto}
+.schritte{display:flex;gap:4px;flex-wrap:wrap}
+.schritte button{border:1px solid transparent;background:none;border-radius:999px;padding:6px 12px;font-size:15px;color:var(--grau)}
+.schritte button[aria-current="step"]{background:var(--tinte);color:#fff}
+.schritte button:not([aria-current="step"]):hover{border-color:var(--linie)}
+.schritte .nr{font-weight:700;margin-right:4px}
+
+.luecke{width:100%;display:none;padding-bottom:2px}
+.luecke.an{display:block}
+.balken{position:relative;height:14px;background:var(--rot-hell);border-radius:7px;overflow:hidden}
+.balken i{position:absolute;left:0;top:0;bottom:0;background:var(--gruen);border-radius:7px;transition:width .35s ease}
+.luecke p{margin:4px 0 0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.luecke b.rot{color:var(--rot)}
+.luecke b.gruen{color:var(--gruen)}
+
+main.wrap{padding-top:22px;padding-bottom:60px}
+section[hidden]{display:none}
+h1{font-size:44px;line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}
+.text{max-width:68ch}
+.klein{font-size:14px;color:var(--grau)}
+a{color:var(--gruen)}
+
+/* Start */
+.start{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.loch{background:var(--papier);border:1px solid var(--linie);padding:22px;text-align:left}
+.loch .zahl{font-size:76px;font-weight:700;line-height:1;color:var(--rot);letter-spacing:-.03em}
+.loch .einheit{font-size:22px;font-weight:600;color:var(--rot)}
+.loch p{margin-top:10px}
+ol.ablauf{padding-left:22px;margin:0 0 14px}
+ol.ablauf li{margin-bottom:6px}
+.regel{border-left:4px solid var(--gruen);background:var(--papier);padding:12px 14px;margin:0 0 16px}
+label.feld{display:block;font-weight:600;margin:6px 0 4px}
+input[type=text]{width:100%;max-width:360px;padding:10px 12px;border:1px solid var(--linie);border-radius:8px;background:#fff}
+.knopf{display:inline-block;border:0;border-radius:10px;padding:12px 20px;background:var(--gruen);color:#fff;font-weight:600;font-size:17px}
+.knopf.zweit{background:var(--papier);color:var(--tinte);border:1px solid var(--tinte)}
+.knopf.leise{background:none;color:var(--grau);border:1px solid var(--linie);font-weight:500;font-size:15px;padding:8px 14px}
+.knopfreihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+
+/* Karten + Bon */
+.arbeit{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+.karten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.karte{background:var(--papier);border:1px solid var(--linie);border-radius:4px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.karte.drin{border-color:var(--gruen);box-shadow:inset 0 0 0 1px var(--gruen)}
+.karte .oben{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.karte .betrag{font-weight:700;font-size:22px;white-space:nowrap}
+.karte .betrag small{font-size:14px;font-weight:600}
+.zahler{font-size:14px;color:var(--grau)}
+.zahler b{color:var(--tinte);font-weight:600}
+.karte p{margin:0;font-size:16px}
+.lea{font-size:15px;background:var(--tisch);padding:8px 10px;border-radius:4px}
+.lea b{font-weight:600}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:15px}
+.pc div b{display:block;font-weight:600;margin-bottom:2px}
+.varianten{display:grid;gap:6px}
+.varianten button{text-align:left;border:1px solid var(--linie);background:#fff;border-radius:8px;padding:8px 10px;font-size:15px}
+.varianten button[aria-pressed="true"]{border-color:var(--gruen);background:var(--gruen-hell);font-weight:600}
+.bewerten{display:grid;gap:6px;margin-top:4px;padding-top:10px;border-top:1px dashed var(--linie)}
+.frage{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.frage span{font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--linie);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-size:15px;min-width:54px}
+.seg button+button{border-left:1px solid var(--linie)}
+.seg button[aria-pressed="true"]{background:var(--tinte);color:#fff}
+.rein{margin-top:6px;width:100%;border:1px solid var(--gruen);background:#fff;color:var(--gruen);border-radius:8px;padding:10px;font-weight:600}
+.rein[aria-pressed="true"]{background:var(--gruen);color:#fff}
+
+/* Kassenbon */
+.bon{position:sticky;top:120px;background:var(--papier);font-family:var(--mono);font-size:14px;line-height:1.5;padding:18px 18px 26px;color:#222;
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 10px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 10px repeat-x}
+.bon .kb{text-align:center;text-transform:uppercase;margin-bottom:8px}
+.bon .kb strong{font-size:16px;display:block}
+.bon hr{border:0;border-top:1px dashed #999;margin:8px 0}
+.bon .z{display:flex;justify-content:space-between;gap:10px;text-transform:uppercase}
+.bon .z span:first-child{flex:1}
+.bon .z.neu{animation:druck .3s ease-out}
+.bon .z.rot{color:var(--rot)}
+.bon .z.gruen{color:var(--gruen)}
+.bon .z.fett{font-weight:700}
+.bon .leer{color:#888;text-align:center;padding:10px 0}
+.bon .fuss{text-align:center;margin-top:10px;font-size:13px}
+@keyframes druck{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* Ergebnis */
+.ergebnis{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start}
+.ergebnis .bon{position:static}
+.block{background:var(--papier);border:1px solid var(--linie);padding:18px;margin-bottom:16px}
+.satz{font-size:22px;line-height:1.3;margin:0 0 6px}
+.lastliste{display:grid;gap:8px}
+.last{display:grid;grid-template-columns:170px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:15px}
+.last .spur{height:16px;background:var(--tisch);border-radius:3px;overflow:hidden}
+.last .spur i{display:block;height:100%;background:var(--gruen);border-radius:0 3px 3px 0}
+.last .w{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.waage{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.waage>div{background:var(--tisch);padding:12px}
+.waage .n{font-size:28px;font-weight:700}
+.raster{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr));gap:4px;font-size:14px}
+.raster .kopfz{font-weight:600;text-align:center;padding:4px;color:var(--grau)}
+.raster .zeile{font-weight:600;color:var(--grau);display:flex;align-items:center}
+.raster .zelle{background:var(--tisch);min-height:64px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.chip{border:1px solid var(--tinte);border-radius:999px;padding:2px 8px;font-size:13px;background:#fff}
+.chip.drin{background:var(--tinte);color:#fff}
+.offen{margin-top:8px;font-size:14px;color:var(--grau)}
+.auftrag{border-left:4px solid var(--tinte);padding:10px 14px;background:var(--papier);font-size:18px}
+
+/* Wirklichkeit */
+table{border-collapse:collapse;width:100%;background:var(--papier);font-size:15px}
+th,td{border:1px solid var(--linie);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--tisch);font-weight:600}
+td.ja{color:var(--gruen);font-weight:600}
+td.nein{color:var(--grau)}
+.tabwrap{overflow-x:auto;margin-bottom:16px}
+ul.fragen{padding-left:20px;margin:0}
+ul.fragen li{margin-bottom:8px}
+.quellen{font-size:14px;color:var(--grau)}
+.quellen li{margin-bottom:4px}
+
+#druck{display:none}
+
+@media (max-width:1000px){
+  .arbeit{grid-template-columns:1fr}
+  .arbeit .bon{display:none}
+  .ergebnis{grid-template-columns:1fr}
+  .ergebnis .bon{max-width:420px}
+  .start{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .marke{font-size:17px}
+  .schritte{flex-wrap:nowrap;overflow-x:auto;width:100%}
+  .schritte button{padding:5px 9px;font-size:14px;white-space:nowrap}
+  .luecke p{font-size:13px}
+  h1{font-size:34px}
+  .karten{grid-template-columns:1fr}
+  .pc{grid-template-columns:1fr}
+  .last{grid-template-columns:120px minmax(0,1fr) 64px}
+  .raster{grid-template-columns:64px repeat(3,minmax(0,1fr))}
+  .waage{grid-template-columns:1fr}
+  .loch .zahl{font-size:60px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Druck: Kartenfassung als Plan B */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:11pt}
+  .kopf,main{display:none!important}
+  #druck{display:block}
+  #druck h1{font-size:20pt;margin:0 0 4mm}
+  #druck .dk{border:1px solid #000;padding:4mm;margin-bottom:4mm;break-inside:avoid;page-break-inside:avoid}
+  #druck .dk h3{font-size:12pt;margin:0 0 2mm;display:flex;justify-content:space-between}
+  #druck .dk p{margin:0 0 1.6mm;font-size:10pt;line-height:1.35}
+  #druck .dk h3 span:last-child{white-space:nowrap}
+  #druck .dkgrid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+  #druck table{font-size:10.5pt}
+  #druck th,#druck td{border:1px solid #000;padding:2mm;height:9mm}
+  #druck .neue{break-before:page;page-break-before:always}
+}
+</style>
+</head>
+<body>
+<header class="kopf">
+  <div class="wrap">
+    <div class="marke">Kassensturz 2027</div>
+    <nav class="schritte" aria-label="Schritte">
+      <button data-ziel="1"><span class="nr">1</span>Auftrag</button>
+      <button data-ziel="2"><span class="nr">2</span>Paket schnüren</button>
+      <button data-ziel="3"><span class="nr">3</span>Ergebnis</button>
+      <button data-ziel="4"><span class="nr">4</span>Und in echt?</button>
+    </nav>
+    <div class="luecke" id="luecke" aria-live="polite">
+      <div class="balken"><i id="fuellung" style="width:0"></i></div>
+      <p id="lueckentext"></p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 1 Auftrag -->
+  <section id="s1">
+    <div class="start">
+      <div>
+        <h1>Den Krankenkassen fehlt Geld. Wer soll zahlen?</h1>
+        <p class="text">Die Ausgaben für Arztpraxen, Kliniken und Medikamente steigen schneller als die Einnahmen aus den Beiträgen. Ihr seid die Finanzkommission: Stellt aus acht echten Vorschlägen ein Paket zusammen, das die Lücke schließt.</p>
+        <ol class="ablauf text">
+          <li>Teilt die acht Karten auf: Jede:r liest zwei und stellt sie der Gruppe vor.</li>
+          <li>Bewertet jede Maßnahme gemeinsam: Ist sie gerecht? Schadet sie der Wirtschaft?</li>
+          <li>Schnürt euer Paket und schaut euch an, wer am Ende zahlt.</li>
+        </ol>
+        <div class="regel text">
+          <p><b>Was ihr nicht deckt, zahlen alle Beitragszahlenden:</b> Die Kassen erhöhen dann den Zusatzbeitrag. Den tragen Beschäftigte und Arbeitgeber je zur Hälfte.</p>
+          <p style="margin:0"><b>Faustregel:</b> 0,1 Beitragspunkte mehr bringen den Kassen rund 2 Mrd. €. Für Lea, Kassiererin mit Mindestlohn, sind das 1,20 € im Monat, und Edeka zahlt für sie noch einmal so viel.</p>
+        </div>
+        <label class="feld" for="gruppe">Name eurer Gruppe</label>
+        <input type="text" id="gruppe" maxlength="40" autocomplete="off" placeholder="zum Beispiel Gruppe Fensterreihe">
+        <div class="knopfreihe">
+          <button class="knopf" data-ziel="2">Karten ansehen</button>
+        </div>
+      </div>
+      <div class="loch">
+        <div class="zahl">15,3</div>
+        <div class="einheit">Milliarden Euro fehlen 2027</div>
+        <p>So groß ist die Lücke laut Bundesregierung, wenn der Zusatzbeitrag im Durchschnitt bei 2,9 % bleiben soll.</p>
+        <p class="klein">Quelle: Gesetzentwurf der Bundesregierung vom 26.5.2026, Drucksache 21/6130. Stand der übrigen Zahlen: 7.11.2026.</p>
+        <div class="knopfreihe">
+          <button class="knopf leise" id="drucken">Karten drucken (ohne iPad)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 Paket -->
+  <section id="s2" hidden>
+    <div class="arbeit">
+      <div>
+        <h2>Acht Vorschläge</h2>
+        <p class="text klein">Alle Beträge gelten für das Jahr 2027. Bewertet jede Karte, auch wenn ihr sie nicht nehmt.</p>
+        <div class="karten" id="karten"></div>
+        <div class="knopfreihe">
+          <button class="knopf" data-ziel="3">Ergebnis ansehen</button>
+        </div>
+      </div>
+      <aside class="bon" id="bon1" aria-label="Euer Paket als Kassenbon"></aside>
+    </div>
+  </section>
+
+  <!-- 3 Ergebnis -->
+  <section id="s3" hidden>
+    <div class="ergebnis">
+      <aside class="bon" id="bon2" aria-label="Euer Paket als Kassenbon"></aside>
+      <div>
+        <div class="block">
+          <p class="satz" id="satz"></p>
+          <p id="leasatz" style="margin:0"></p>
+        </div>
+        <div class="block">
+          <h3>Wer zahlt in eurem Paket?</h3>
+          <p class="klein">Zusätzliche Last 2027 in Milliarden Euro</p>
+          <div class="lastliste" id="lastliste"></div>
+        </div>
+        <div class="block">
+          <h3>Die Waage</h3>
+          <div class="waage">
+            <div><div class="n" id="w-ag"></div>tragen die Arbeitgeber zusätzlich: höhere Lohnkosten.</div>
+            <div><div class="n" id="w-kr"></div>tragen die Kranken zusätzlich: Zuzahlungen und weniger Zuschuss.</div>
+          </div>
+        </div>
+        <div class="block">
+          <h3>Eure Bewertung</h3>
+          <p class="klein">Schwarz: im Paket. Weiß: nicht im Paket.</p>
+          <div class="raster" id="raster"></div>
+          <p class="offen" id="offen"></p>
+        </div>
+        <p class="auftrag">Besprecht: Wer trägt in eurem Paket die Hauptlast – und ist das gerecht?</p>
+        <div class="knopfreihe">
+          <button class="knopf zweit" data-ziel="2">Paket ändern</button>
+          <button class="knopf leise" id="neu">Neu starten</button>
+        </div>
+        <p class="klein" style="margin-top:14px">Schritt 4 öffnet ihr erst, wenn es gemeinsam weitergeht.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Wirklichkeit -->
+  <section id="s4" hidden>
+    <h2>Und in echt?</h2>
+    <p class="text">Im Mai 2026 hat die Bundesregierung ihren Vorschlag vorgelegt, am 10. Juli 2026 hat der Bundestag das Gesetz beschlossen. Die Zuckersteuer ist ein eigenes Gesetz.</p>
+    <div class="tabwrap"><table id="vergleich"></table></div>
+    <div class="block">
+      <h3>Das Ergebnis</h3>
+      <p>Mit dem Gesetz sollen die Kassen 2027 um bis zu 19 Mrd. € entlastet werden. Der durchschnittliche Zusatzbeitrag bleibt 2027 deshalb bei 2,9 %, wie 2026. Jede Kasse legt ihren Beitrag aber selbst fest und kann trotzdem erhöhen.</p>
+      <p class="klein" style="margin:0">Quelle: Bundesgesundheitsministerium, 30.10.2026</p>
+    </div>
+    <div class="block">
+      <h3>Was das Spiel nicht zeigt</h3>
+      <ul class="fragen">
+        <li>Die Lücke wächst: Ohne Gegenmaßnahmen fehlen 2030 rund 40 Mrd. € (Bundesregierung, Mai 2026). Reicht ein Paket für ein Jahr?</li>
+        <li>Menschen reagieren: Gehen Kranke seltener zum Arzt, wenn die Zuzahlungen steigen – auch wenn es nötig wäre?</li>
+        <li>Ob Kliniken und Praxen schlechter versorgen, wenn sie weniger Geld bekommen, ist umstritten. Das kann das Spiel nicht berechnen.</li>
+        <li>Wer fehlt am Tisch? Privat Versicherte zahlen nicht in die gesetzlichen Kassen ein.</li>
+        <li>Wer hat mitgeredet? Viele Verbände haben Stellungnahmen zum Gesetz eingereicht – nachzulesen im Lobbyregister des Bundestags.</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h3>Quellen</h3>
+      <ul class="quellen">
+        <li><a href="https://dserver.bundestag.de/btd/21/061/2106130.pdf" target="_blank" rel="noopener">Bundesregierung: Entwurf eines GKV-Beitragssatzstabilisierungsgesetzes, Drucksache 21/6130, 26.5.2026</a></li>
+        <li><a href="https://www.zm-online.de/artikel/2026/zm-2026-15-16/das-gkv-spargesetz-ist-beschlossen" target="_blank" rel="noopener">zm-online: Das GKV-Spargesetz ist beschlossen (Heft 15–16/2026)</a></li>
+        <li><a href="https://www.kma-online.de/aktuelles/politik/detail/bundestag-beschliesst-umstrittenes-gkv-sparpaket-55960" target="_blank" rel="noopener">kma-online: Bundestag beschließt umstrittenes GKV-Sparpaket, 10.7.2026</a></li>
+        <li><a href="https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/zusatzbeitragssatz-gkv-2027-festgelegt" target="_blank" rel="noopener">Bundesgesundheitsministerium: Zusatzbeitragssatz 2027 festgelegt, 30.10.2026</a></li>
+        <li><a href="https://www.gkv-spitzenverband.de/gkv_spitzenverband/presse/pressemitteilungen_und_statements/pressemitteilung_2277696.jsp" target="_blank" rel="noopener">GKV-Spitzenverband: Bund lässt Krankenkassen zunehmend auf Kosten sitzen, 10.6.2026</a></li>
+        <li><a href="https://www.tk.de/presse/themen/finanzen/finanzierung-von-gesundheit/kassenbeitraege-und-buergergeld-2199636" target="_blank" rel="noopener">Techniker Krankenkasse: Krankenkassenbeiträge und Bürgergeld, 15.7.2026</a></li>
+        <li><a href="https://www.zdfheute.de/politik/deutschland/zuckersteuer-einigung-bundesregierung-100.html" target="_blank" rel="noopener">ZDFheute: Zuckersteuer kommt abgeschwächt, 14.10.2026</a> und <a href="https://www.hessenschau.de/politik/zuckersteuer-106.html" target="_blank" rel="noopener">hessenschau, 14.10.2026</a></li>
+      </ul>
+      <p class="klein" style="margin:0">Faustregel zum Beitrag: Die Bundesregierung setzt 15 Mrd. € mit 0,75 Beitragspunkten gleich (Drucksache 21/6130). Lea: 2.404,70 € brutto im Monat.</p>
+    </div>
+    <div class="knopfreihe">
+      <button class="knopf zweit" data-ziel="3">Zurück zum Ergebnis</button>
+    </div>
+  </section>
+</main>
+
+<div id="druck" aria-hidden="true"></div>
+
+<script>
+(function(){
+"use strict";
+var LUECKE = 15.3;            // Mrd. € (Drucksache 21/6130)
+var MRD_JE_PUNKT = 20;        // 15 Mrd. € = 0,75 Punkte
+var LEA_BRUTTO = 2404.70;     // 173 h x 13,90 €
+
+var ZAHLER = {
+  kranke:"Kranke", branche:"Gesundheitsbranche", ag:"Arbeitgeber", besch:"Beschäftigte",
+  gut:"Gutverdienende", steuer:"Steuerzahlende", limo:"Limo-Käufer:innen"
+};
+
+var KARTEN = [
+ {id:"zuz", kurz:"Zuzahlungen", t:"Zuzahlungen erhöhen", a:1.9, last:{kranke:1.9}, zahlt:"Kranke",
+  text:"Wer Medikamente braucht oder im Krankenhaus liegt, zahlt mehr dazu: pro Packung mindestens 7,50 € statt 5 € und höchstens 15 € statt 10 €, im Krankenhaus 15 € statt 10 € pro Tag. Wer im Jahr mehr als 2 % seines Einkommens zuzahlt, wird befreit, chronisch Kranke schon ab 1 %.",
+  lea:"Braucht Lea ein Antibiotikum, zahlt sie in der Apotheke 7,50 € statt 5 €.",
+  pro:"Wer Leistungen nutzt, trägt mehr bei. Das kann unnötige Ausgaben bremsen.",
+  con:"Es trifft die Kranken. Wer wenig Geld hat, verzichtet vielleicht auf nötige Medikamente.",
+  entwurf:"ja, 1,9 Mrd. €", gesetz:"ja"},
+ {id:"zahn", kurz:"Zahnersatz", t:"Weniger Zuschuss für Zahnersatz", a:0.6, last:{kranke:0.6}, zahlt:"Kranke",
+  text:"Für Kronen, Brücken und Prothesen zahlt die Kasse einen festen Zuschuss. Er sinkt von 60 auf 50 % der Kosten einer Standardversorgung, mit Bonusheft bleibt etwas mehr. Wer sehr wenig Geld hat, bekommt die Standardversorgung weiter ganz bezahlt.",
+  lea:"Braucht Lea eine Krone, zahlt sie einen größeren Teil selbst.",
+  pro:"So niedrig war der Zuschuss schon bis 2020. Wer regelmäßig zur Vorsorge geht, bekommt mehr.",
+  con:"Gute Zähne werden mehr zur Geldfrage – und das sieht man Menschen an.",
+  entwurf:"ja, 0,6 Mrd. €", gesetz:"ja"},
+ {id:"bremse", kurz:"Ausgabenbremse", t:"Ausgabenbremse für die Gesundheitsbranche", a:4.4, last:{branche:4.4}, zahlt:"Gesundheitsbranche",
+  text:"Was Kliniken, Arztpraxen, Hersteller und die Verwaltung der Kassen bekommen, darf nur noch so stark steigen wie die Einnahmen der Kassen. Bisher sind die Ausgaben oft schneller gestiegen.",
+  lea:"Lea zahlt nichts direkt. Ob sie länger auf Termine wartet, ist umstritten.",
+  pro:"Die Branche soll mit dem Geld auskommen, das da ist, statt dass die Beiträge immer weiter steigen.",
+  con:"Kliniken, Ärzteverbände und Opposition warnen: Steigen Löhne und Preise stärker, fehlt Geld für Personal, Kliniken könnten in Not geraten.",
+  entwurf:"ja, 4,4 Mrd. €", gesetz:"ja, von 2027 bis 2029 sogar etwas strenger"},
+ {id:"sonder", kurz:"Sonderhonorare", t:"Sonderhonorare streichen", a:3.5, last:{branche:3.5}, zahlt:"Gesundheitsbranche",
+  text:"Praxen bekommen bisher extra Geld, zum Beispiel für offene Sprechstunden, für schnell vermittelte Termine und für das Befüllen der elektronischen Patientenakte. Solche Sonderzahlungen fallen weg.",
+  lea:"Lea zahlt nichts direkt. Ob schnelle Termine seltener werden, ist umstritten.",
+  pro:"Die Regierung hält die Zahlungen für teuer und wenig zielgenau, manches werde doppelt bezahlt.",
+  con:"Lohnen sich offene Sprechstunden und schnelle Termine nicht mehr, bieten Praxen sie vielleicht seltener an.",
+  entwurf:"ja, 3,5 Mrd. €", gesetz:"ja"},
+ {id:"mini", kurz:"Minijobs", t:"Minijobs teurer machen", a:1.9, last:{ag:1.9}, zahlt:"Arbeitgeber",
+  text:"Für Minijobs zahlen Betriebe den Krankenkassen einen Pauschalbeitrag: bisher 13 % des Lohns, künftig 14,6 % plus Zusatzbeitrag, zusammen also 17,5 %.",
+  lea:"Lea zahlt nichts. Edeka zahlt mehr für seine Aushilfen.",
+  pro:"Die Last tragen Betriebe, nicht Kranke oder Beschäftigte.",
+  con:"Aushilfen werden teurer. Betriebe in Handel und Gastronomie stellen vielleicht weniger ein.",
+  entwurf:"ja, 1,9 Mrd. €", gesetz:"ja"},
+ {id:"bbg", kurz:"Beitragsgrenze", t:"Beitragsgrenze anheben", a:2.5, last:{gut:1.2, ag:1.3}, zahlt:"Gutverdienende und Arbeitgeber",
+  text:"Wer mehr als rund 5.800 € im Monat verdient (Stand 2026), zahlt auf den Rest keine Beiträge. Diese Grenze steigt 2027 um zusätzliche 300 €. Dadurch können auch weniger Menschen in die private Krankenversicherung wechseln.",
+  lea:"Für Lea ändert sich nichts, sie verdient weniger. Wer über der Grenze liegt, zahlt bis zu 26 € mehr Krankenkassenbeitrag im Monat, sein Arbeitgeber ebenso.",
+  pro:"Wer mehr verdient, kann mehr tragen. Das stärkt die Solidarität.",
+  con:"Fachkräfte und ihre Betriebe zahlen mehr, Arbeit wird teurer.",
+  entwurf:"ja, 2,5 Mrd. €", gesetz:"ja"},
+ {id:"grund", kurz:"Grundsicherung", t:"Bund zahlt mehr für Grundsicherung", zahlt:"Steuerzahlende",
+  varianten:[
+    {k:"wenig", a:0.3, label:"Etwas mehr: 0,3 Mrd. € (Vorschlag der Regierung)"},
+    {k:"voll", a:12, label:"Alle Kosten: rund 12 Mrd. € (Forderung der Krankenkassen)"}
+  ],
+  text:"Für Menschen in der Grundsicherung zahlt der Bund den Kassen rund 144 € pro Person im Monat. Das deckt nur etwa ein Drittel ihrer Kosten, den Rest tragen die Beitragszahlenden.",
+  lea:"Lea zahlt über ihre Steuern mit, wie alle, die Steuern zahlen – auch Privatversicherte und Unternehmen.",
+  pro:"Grundsicherung ist Aufgabe des ganzen Staates, nicht nur der Beitragszahlenden.",
+  con:"Dem Bund fehlt selbst Geld. Er müsste anderswo sparen, Steuern erhöhen oder Schulden machen.",
+  entwurf:"ja, 0,3 Mrd. €", gesetz:"ja, mehr als geplant: 1 Mrd. €"},
+ {id:"zucker", kurz:"Zuckersteuer", t:"Zuckersteuer", a:0.7, last:{limo:0.7}, zahlt:"Limo-Käufer:innen",
+  text:"Ab Juli 2027 sollen Hersteller für zuckerhaltige Getränke 26 oder 32 Cent pro Liter zahlen. 2027 bringt das rund 0,7 Mrd. €, im vollen Jahr rund 0,8 bis 0,9 Mrd. €. Das Geld geht an den Bund, der damit seinen Zuschuss an die Kassen weniger stark kürzen will.",
+  lea:"Kauft Lea an jedem Arbeitstag eine Spezi, zahlt sie 3 bis 4 € mehr im Monat, wenn der Hersteller die Steuer weitergibt.",
+  pro:"Wer Zuckriges trinkt, zahlt mit. Und die Hersteller senken vielleicht den Zucker, wie in Großbritannien.",
+  con:"Je besser die Steuer lenkt, desto weniger bringt sie ein. Menschen mit wenig Geld trifft sie stärker.",
+  entwurf:"nein, eigenes Gesetz; ab 2028 rund 0,5 Mrd. € eingeplant", gesetz:"nicht Teil des Gesetzes; vom Kabinett am 14.10.2026 beschlossen, im Bundestag noch offen (Stand 7.11.2026)"}
+];
+
+var EXTRA = [
+ {t:"Weitere Einsparungen bei der Branche, z. B. ein höherer Pflichtrabatt der Pharmafirmen", entwurf:"ja, 3,4 Mrd. €", gesetz:"ja, z. B. fester Rabatt auf patentgeschützte Arzneimittel: 15,5 % statt 7 %"},
+ {t:"Der Bund kürzt gleichzeitig seinen Zuschuss an die Kassen", entwurf:"ja, um 2 Mrd. €", gesetz:"ja, um 1,35 Mrd. €"},
+ {t:"Für mitversicherte Ehepartner:innen zahlen Mitglieder einen Zuschlag", entwurf:"ab 2028", gesetz:"ab 2028: 2,5 % des Einkommens"}
+];
+
+var LEER = function(){ return {gruppe:"", drin:{}, variante:{grund:"wenig"}, bew:{}, schritt:1}; };
+var S = LEER();
+var SPEICHER = "kassensturz-2027-v1";
+try { var g = localStorage.getItem(SPEICHER); if (g) { var o = JSON.parse(g); if (o && o.drin) S = Object.assign(LEER(), o); } } catch(e) {}
+function sichern(){ try { localStorage.setItem(SPEICHER, JSON.stringify(S)); } catch(e) {} }
+
+function f1(x){ return x.toLocaleString("de-DE",{minimumFractionDigits:1, maximumFractionDigits:1}); }
+function f2(x){ return x.toLocaleString("de-DE",{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];})
+    .replace(/(\d) (%|Mrd\.|€|Cent|Pence|Punkte)/g,"$1&nbsp;$2").replace(/Mrd\. €/g,"Mrd.&nbsp;€"); }
+function karte(id){ for (var i=0;i<KARTEN.length;i++) if (KARTEN[i].id===id) return KARTEN[i]; }
+function betrag(k){ if (k.varianten){ var v=S.variante[k.id]||"wenig"; for (var i=0;i<k.varianten.length;i++) if (k.varianten[i].k===v) return k.varianten[i].a; } return k.a; }
+function lastVon(k){ if (k.varianten) return {steuer:betrag(k)}; return k.last; }
+
+function rechnen(){
+  var gedeckt=0, last={kranke:0,branche:0,ag:0,besch:0,gut:0,steuer:0,limo:0};
+  KARTEN.forEach(function(k){ if (S.drin[k.id]) { gedeckt+=betrag(k); var l=lastVon(k); for (var z in l) last[z]+=l[z]; } });
+  gedeckt=Math.round(gedeckt*10)/10;
+  var rest=Math.round((LUECKE-gedeckt)*10)/10;
+  var punkte= rest>0 ? rest/MRD_JE_PUNKT : 0;
+  if (rest>0){ last.ag+=rest/2; last.besch+=rest/2; }
+  var lea = LEA_BRUTTO*punkte/100/2;
+  return {gedeckt:gedeckt, rest:rest, punkte:punkte, last:last, lea:lea};
+}
+
+/* ---------- Karten ---------- */
+function seg(id, feld, optionen, frage){
+  var w = (S.bew[id]||{})[feld];
+  return '<div class="frage"><span>'+frage+'</span><span class="seg" role="group" aria-label="'+frage+'">'+
+    optionen.map(function(o){ return '<button type="button" data-bew="'+id+'|'+feld+'|'+o+'" aria-pressed="'+(w===o)+'">'+o+'</button>'; }).join("")+
+    '</span></div>';
+}
+function kartenZeichnen(){
+  var h = KARTEN.map(function(k){
+    var drin=!!S.drin[k.id];
+    var var_ = "";
+    if (k.varianten){
+      var_ = '<div class="varianten" role="group" aria-label="Wie viel soll der Bund zahlen?">'+k.varianten.map(function(v){
+        return '<button type="button" data-var="'+k.id+'|'+v.k+'" aria-pressed="'+((S.variante[k.id]||"wenig")===v.k)+'">'+esc(v.label)+'</button>'; }).join("")+'</div>';
+    }
+    return '<article class="karte'+(drin?' drin':'')+'" id="k-'+k.id+'">'+
+      '<div class="oben"><h3>'+esc(k.t)+'</h3><div class="betrag">'+f1(betrag(k))+'&nbsp;<small>Mrd.&nbsp;€</small></div></div>'+
+      '<div class="zahler">Es zahlen: <b>'+esc(k.zahlt)+'</b></div>'+
+      '<p>'+esc(k.text)+'</p>'+ var_ +
+      '<div class="lea"><b>Für Lea:</b> '+esc(k.lea)+'</div>'+
+      '<div class="pc"><div><b>Dafür</b>'+esc(k.pro)+'</div><div><b>Dagegen</b>'+esc(k.con)+'</div></div>'+
+      '<div class="bewerten">'+
+        seg(k.id,"g",["ja","teils","nein"],"Gerecht?")+
+        seg(k.id,"w",["ja","teils","nein"],"Schadet es der Wirtschaft?")+
+        '<button type="button" class="rein" data-rein="'+k.id+'" aria-pressed="'+drin+'">'+(drin?'Im Paket – herausnehmen':'Ins Paket')+'</button>'+
+      '</div></article>';
+  }).join("");
+  document.getElementById("karten").innerHTML=h;
+}
+
+/* ---------- Bon ---------- */
+var zuletzt=null;
+function bonZeichnen(){
+  var r=rechnen(), z=[];
+  var gruppe = S.gruppe ? esc(S.gruppe) : "Finanzkommission";
+  z.push('<div class="kb"><strong>Kassensturz 2027</strong>'+gruppe+'</div><hr>');
+  z.push('<div class="z fett rot"><span>Lücke</span><span>-'+f1(LUECKE)+'</span></div><hr>');
+  var irgendwas=false;
+  KARTEN.forEach(function(k){ if (S.drin[k.id]) { irgendwas=true;
+    z.push('<div class="z'+(zuletzt===k.id?' neu':'')+'"><span>'+esc(k.kurz)+'</span><span>+'+f1(betrag(k))+'</span></div>'); } });
+  if (!irgendwas) z.push('<div class="leer">Noch nichts im Paket</div>');
+  z.push('<hr><div class="z fett"><span>Summe Paket</span><span>+'+f1(r.gedeckt)+'</span></div>');
+  if (r.rest>0){
+    z.push('<div class="z rot"><span>Rest</span><span>-'+f1(r.rest)+'</span></div>');
+    z.push('<div class="z rot fett"><span>Zusatzbeitrag</span><span>+'+f2(r.punkte)+' Pkt.</span></div>');
+    z.push('<hr><div class="z"><span>Lea / Monat</span><span>+'+f2(r.lea)+' €</span></div>');
+    z.push('<div class="z"><span>Edeka / Monat</span><span>+'+f2(r.lea)+' €</span></div>');
+  } else if (r.rest<0){
+    z.push('<div class="z gruen fett"><span>Reserve</span><span>+'+f1(-r.rest)+'</span></div>');
+    z.push('<hr><div class="z"><span>Zusatzbeitrag</span><span>bleibt</span></div>');
+  } else {
+    z.push('<div class="z gruen fett"><span>Lücke</span><span>gedeckt</span></div>');
+  }
+  z.push('<div class="fuss">Alle Beträge in Mrd. €</div>');
+  var html=z.join("");
+  document.getElementById("bon1").innerHTML=html;
+  document.getElementById("bon2").innerHTML=html.replace(/ neu"/g,'"');
+  zuletzt=null;
+}
+
+/* ---------- Lückenanzeige ---------- */
+function lueckeZeichnen(){
+  var r=rechnen();
+  var anteil=Math.max(0,Math.min(1,r.gedeckt/LUECKE));
+  document.getElementById("fuellung").style.width=(anteil*100)+"%";
+  var t='<span>Lücke 15,3 Mrd. €</span><span>gedeckt: <b class="gruen">'+f1(r.gedeckt)+' Mrd. €</b></span>';
+  if (r.rest>0) t+='<span>fehlt: <b class="rot">'+f1(r.rest)+' Mrd. €</b> → Zusatzbeitrag <b class="rot">+'+f2(r.punkte)+' Punkte</b></span>';
+  else if (r.rest<0) t+='<span>Reserve: <b class="gruen">'+f1(-r.rest)+' Mrd. €</b></span>';
+  else t+='<span><b class="gruen">Lücke genau gedeckt</b></span>';
+  document.getElementById("lueckentext").innerHTML=t;
+}
+
+/* ---------- Ergebnis ---------- */
+function ergebnisZeichnen(){
+  var r=rechnen(), satz;
+  if (r.rest>0) satz='Euer Paket bringt '+f1(r.gedeckt)+' Mrd. €. Für den Rest von '+f1(r.rest)+' Mrd. € steigt der Zusatzbeitrag um rund '+f2(r.punkte)+' Punkte.';
+  else if (r.rest<0) satz='Euer Paket bringt '+f1(r.gedeckt)+' Mrd. €, also '+f1(-r.rest)+' Mrd. € mehr als nötig. Das ist eine Reserve für unerwartete Kosten.';
+  else satz='Euer Paket schließt die Lücke genau.';
+  document.getElementById("satz").textContent=satz;
+
+  var lea=[];
+  if (r.rest>0) lea.push('Lea zahlt '+f2(r.lea)+' € mehr Beitrag im Monat, Edeka für sie ebenso viel.');
+  else lea.push('Der Beitrag von Lea und Edeka steigt nicht.');
+  if (S.drin.zuz) lea.push('Wird Lea krank, zahlt sie mehr zu: 7,50 € statt 5 € pro Packung eines Medikaments.');
+  if (S.drin.zucker) lea.push('Kauft sie an jedem Arbeitstag eine Spezi, kommen 3 bis 4 € im Monat dazu.');
+  if (S.drin.grund) lea.push('Über ihre Steuern trägt sie den Anteil des Bundes mit.');
+  document.getElementById("leasatz").textContent=lea.join(" ");
+
+  var max=0, z;
+  for (z in r.last) max=Math.max(max,r.last[z]);
+  var reihen=Object.keys(ZAHLER).map(function(z){ return {z:z, w:r.last[z]}; }).sort(function(a,b){ return b.w-a.w; });
+  document.getElementById("lastliste").innerHTML=reihen.map(function(e){
+    var pr = max>0 ? (e.w/max*100) : 0;
+    return '<div class="last"><span>'+ZAHLER[e.z]+'</span><span class="spur"><i style="width:'+pr+'%"></i></span><span class="w">'+(e.w>0?f1(e.w):'–')+'</span></div>';
+  }).join("") + (r.rest>0 ? '<p class="klein" style="margin:4px 0 0">Den Rest über den Zusatzbeitrag tragen Beschäftigte und Arbeitgeber je zur Hälfte; das ist hier schon eingerechnet.</p>' : '');
+
+  document.getElementById("w-ag").textContent=f1(r.last.ag)+" Mrd. €";
+  document.getElementById("w-kr").textContent=f1(r.last.kranke)+" Mrd. €";
+
+  var G=["ja","teils","nein"], W=["nein","teils","ja"];
+  var h='<div></div>'+W.map(function(w){ return '<div class="kopfz">schadet '+(w==="nein"?"nicht":w==="teils"?"teils":"ja")+'</div>'; }).join("");
+  G.forEach(function(g){
+    h+='<div class="zeile">gerecht: '+g+'</div>';
+    W.forEach(function(w){
+      var chips=KARTEN.filter(function(k){ var b=S.bew[k.id]||{}; return b.g===g && b.w===w; })
+        .map(function(k){ return '<span class="chip'+(S.drin[k.id]?' drin':'')+'">'+esc(k.kurz)+'</span>'; }).join("");
+      h+='<div class="zelle">'+chips+'</div>';
+    });
+  });
+  document.getElementById("raster").innerHTML=h;
+  var offen=KARTEN.filter(function(k){ var b=S.bew[k.id]||{}; return !(b.g && b.w); }).map(function(k){ return k.kurz; });
+  document.getElementById("offen").textContent = offen.length ? 'Noch nicht ganz bewertet: '+offen.join(", ")+'.' : '';
+}
+
+/* ---------- Wirklichkeit ---------- */
+function vergleichZeichnen(){
+  var h='<colgroup><col style="width:33%"><col style="width:13%"><col style="width:24%"><col style="width:30%"></colgroup><thead><tr><th>Maßnahme</th><th>Euer Paket</th><th>Vorschlag der Regierung (Mai 2026)</th><th>Beschlossen (10.7.2026)</th></tr></thead><tbody>';
+  KARTEN.forEach(function(k){
+    var eu = S.drin[k.id] ? 'ja, '+f1(betrag(k))+'&nbsp;Mrd.&nbsp;€' : 'nein';
+    h+='<tr><td>'+esc(k.t)+'</td><td class="'+(S.drin[k.id]?'ja':'nein')+'">'+eu+'</td><td>'+esc(k.entwurf)+'</td><td>'+esc(k.gesetz)+'</td></tr>';
+  });
+  EXTRA.forEach(function(e){ h+='<tr><td>'+esc(e.t)+'</td><td class="nein">nicht im Spiel</td><td>'+esc(e.entwurf)+'</td><td>'+esc(e.gesetz)+'</td></tr>'; });
+  h+='<tr><th>Entlastung 2027 insgesamt</th><th>'+f1(rechnen().gedeckt)+'&nbsp;Mrd.&nbsp;€</th><th>rund 16&nbsp;Mrd.&nbsp;€</th><th>bis zu 19&nbsp;Mrd.&nbsp;€</th></tr></tbody>';
+  document.getElementById("vergleich").innerHTML=h;
+}
+
+/* ---------- Druckfassung ---------- */
+function druckZeichnen(){
+  function dk(k){
+    var b = k.varianten ? '' : f1(k.a)+' Mrd. €';
+    return '<div class="dk"><h3><span>'+esc(k.t)+'</span><span>'+esc(b)+'</span></h3>'+
+      (k.varianten?'<p><b>'+esc(k.varianten.map(function(v){ return v.label; }).join(" oder "))+'</b></p>':'')+
+      '<p><b>Es zahlen:</b> '+esc(k.zahlt)+'</p><p>'+esc(k.text)+'</p><p><b>Für Lea:</b> '+esc(k.lea)+'</p>'+
+      '<p><b>Dafür:</b> '+esc(k.pro)+'</p><p><b>Dagegen:</b> '+esc(k.con)+'</p></div>';
+  }
+  var h='<div class="dkgrid">'+KARTEN.slice(0,4).map(dk).join("")+'</div>'+
+    '<div class="dkgrid neue">'+KARTEN.slice(4).map(dk).join("")+'</div>'+
+    '<div class="neue"><h1>Kassensturz 2027</h1>'+
+    '<p>Den Krankenkassen fehlen 2027 rund <b>15,3&nbsp;Mrd.&nbsp;€</b> (Bundesregierung, Mai 2026). Ihr seid die Finanzkommission: Stellt aus den acht Vorschlägen ein Paket zusammen. Was ihr nicht deckt, zahlen alle Beitragszahlenden über einen höheren Zusatzbeitrag, Beschäftigte und Arbeitgeber je zur Hälfte.</p>'+
+    '<p><b>Faustregel:</b> 0,1 Beitragspunkte bringen rund 2&nbsp;Mrd.&nbsp;€. Für Lea (Mindestlohn, Vollzeit) sind das 1,20&nbsp;€ im Monat, Edeka zahlt für sie ebenso viel.</p>'+
+    '<table><thead><tr><th>Maßnahme</th><th>Im Paket?</th><th>Mrd. €</th><th>Gerecht?</th><th>Schadet es der Wirtschaft?</th></tr></thead><tbody>';
+  KARTEN.forEach(function(k){ h+='<tr><td>'+esc(k.t)+'</td><td></td><td></td><td></td><td></td></tr>'; });
+  h+='<tr><td><b>Summe</b></td><td></td><td></td><td colspan="2"></td></tr>'+
+     '<tr><td><b>Rest bis 15,3 Mrd. €</b></td><td></td><td></td><td colspan="2">Zusatzbeitrag + ____ Punkte</td></tr></tbody></table>'+
+     '<p style="margin-top:6mm"><b>Wer trägt in eurem Paket die Hauptlast – und ist das gerecht?</b></p></div>';
+  document.getElementById("druck").innerHTML=h;
+}
+
+/* ---------- Navigation ---------- */
+function zeige(n){
+  S.schritt=n; sichern();
+  for (var i=1;i<=4;i++) document.getElementById("s"+i).hidden = (i!==n);
+  document.querySelectorAll(".schritte button").forEach(function(b){
+    if (+b.dataset.ziel===n) b.setAttribute("aria-current","step"); else b.removeAttribute("aria-current"); });
+  document.getElementById("luecke").classList.toggle("an", n===2||n===3);
+  if (n===3) ergebnisZeichnen();
+  if (n===4) vergleichZeichnen();
+  window.scrollTo(0,0);
+}
+function allesNeu(){ kartenZeichnen(); bonZeichnen(); lueckeZeichnen(); if (S.schritt===3) ergebnisZeichnen(); sichern(); }
+
+document.addEventListener("click", function(e){
+  var b=e.target.closest("button"); if (!b) return;
+  if (b.dataset.ziel){ zeige(+b.dataset.ziel); return; }
+  if (b.dataset.rein){ var id=b.dataset.rein; S.drin[id]=!S.drin[id]; if (S.drin[id]) zuletzt=id; allesNeu();
+    var el=document.querySelector('[data-rein="'+id+'"]'); if (el) el.focus(); return; }
+  if (b.dataset.bew){ var p=b.dataset.bew.split("|"); S.bew[p[0]]=S.bew[p[0]]||{};
+    S.bew[p[0]][p[1]] = (S.bew[p[0]][p[1]]===p[2]) ? undefined : p[2]; allesNeu();
+    var el2=document.querySelector('[data-bew="'+b.dataset.bew+'"]'); if (el2) el2.focus(); return; }
+  if (b.dataset.var){ var q=b.dataset.var.split("|"); S.variante[q[0]]=q[1]; if (S.drin[q[0]]) zuletzt=q[0]; allesNeu();
+    var el3=document.querySelector('[data-var="'+b.dataset.var+'"]'); if (el3) el3.focus(); return; }
+  if (b.id==="drucken"){ window.print(); return; }
+  if (b.id==="neu"){
+    if (b.dataset.sicher){ S=LEER(); document.getElementById("gruppe").value=""; allesNeu(); zeige(1); b.textContent="Neu starten"; delete b.dataset.sicher; }
+    else { b.dataset.sicher="1"; b.textContent="Wirklich alles löschen?"; setTimeout(function(){ if (b.dataset.sicher){ delete b.dataset.sicher; b.textContent="Neu starten"; } }, 4000); }
+  }
+});
+var feld=document.getElementById("gruppe");
+feld.value=S.gruppe||"";
+feld.addEventListener("input", function(){ S.gruppe=feld.value.trim(); bonZeichnen(); sichern(); });
+
+druckZeichnen();
+allesNeu();
+zeige(S.schritt||1);
+})();
+</script>
+</body>
+</html>
