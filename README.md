@@ -18,16 +18,18 @@ Alles steckt in einer Datei (`index.html`), ohne Anmeldung, ohne Cookies, ohne e
 
 - Den Link einmal im Schul-WLAN auf einem Schüler-iPad öffnen.
 - Stand der Zuckersteuer prüfen. In `index.html` steht beim Eintrag zur Zuckersteuer „im Bundestag noch offen (Stand 7.11.2026)“ (erscheint in Schritt 4); nach der Entscheidung im Bundestag dort anpassen, ebenso das Datum auf der Startseite.
-- Plan B ohne iPads: Auf der Startseite „Karten drucken (ohne iPad)“. Das ergibt drei A4-Seiten: zweimal vier Karten zum Ausschneiden, dazu Auftrag und Bon zum Ausfüllen.
 
 ## Ablauf im Spiel
 
-1. **Auftrag:** Lücke, Regel für den Rest, Faustregel mit Lea aus Std. 5, Gruppenname.
-2. **Paket schnüren:** acht Karten mit Betrag, Zahlenden, Erklärung, „Für Lea“, Dafür und Dagegen. Jede Karte wird bewertet (Gerecht? Schadet es der Wirtschaft?) und kommt ins Paket oder nicht. Oben zeigt ein Balken die Lücke, rechts druckt der Kassenbon mit.
-3. **Ergebnis:** Bon, Satz zum Ergebnis, was das für Lea heißt, wer zahlt, die Waage (Arbeitgeber gegen Kranke), die eigene Bewertung als Raster.
-4. **Und in echt?:** Vergleich mit dem Regierungsentwurf (Mai 2026) und dem beschlossenen Gesetz (10.7.2026), Ergebnis für den Zusatzbeitrag, „Was das Spiel nicht zeigt“, Quellen. Diesen Schritt öffnen die Gruppen erst in der Sicherung.
+1. **Auftrag:** Lücke von 15,3 Mrd. €, Vorgehen, Gruppenname.
+2. **Grundlagen:** Schaubild, wie die Krankenkassen ihr Geld bekommen, drei kurze Absätze (Solidaritätsprinzip, Beitragsbemessungsgrenze, Gesundheitsfonds, Zusatzbeitrag, private Versicherung), Lea aus Std. 5 und vier Fragen mit Rückmeldung.
+3. **Paket schnüren:** acht Karten mit Betrag, Zahlenden, Erklärung, „Für Lea“, Dafür und Dagegen. Jede Karte wird bewertet (Gerecht? Schadet es der Wirtschaft?) und kommt ins Paket oder nicht. Oben zeigt ein Balken die Lücke, rechts druckt der Kassenbon mit.
+4. **Ergebnis:** Bon, Satz zum Ergebnis, was das für Lea heißt, wer zahlt, die Waage (Arbeitgeber gegen Kranke), die eigene Bewertung als Raster, die Zuordnung „Solidarität oder Eigenverantwortung?“ mit einer Einschätzung zum Vergleich und drei Aufträge für die eigenen Unterlagen (Skizze, Screenshot des Bons mit einem Satz, Glossar).
+5. **Und in echt?:** Vergleich mit dem Regierungsentwurf (Mai 2026) und dem beschlossenen Gesetz (10.7.2026), Ergebnis für den Zusatzbeitrag, „Was das Spiel nicht zeigt“, Quellen. Diesen Schritt öffnen die Gruppen erst in der Sicherung.
 
-Was eine Gruppe auswählt, speichert nur ihr eigenes iPad im Browser, damit nichts verloren geht, wenn Safari die Seite neu lädt. „Neu starten“ (in Schritt 3) löscht es.
+Unterstrichene Fachbegriffe erklärt die App beim Antippen; alle Erklärungen stehen oben unter „Begriffe“ (23 Begriffe).
+
+Was eine Gruppe auswählt, speichert nur ihr eigenes iPad im Browser, damit nichts verloren geht, wenn Safari die Seite neu lädt. „Neu starten“ (in Schritt 4) löscht es.
 
 ## Zahlen, Quellen und Vereinfachungen (Stand 7.11.2026)
 
